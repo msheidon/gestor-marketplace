@@ -1,17 +1,27 @@
 # gestor-marketplace
 
-Skill do Claude para quem vende em marketplaces brasileiros (Mercado Livre, Shopee, Amazon, Magalu e outros). Pergunte em português e o Claude responde com as contas feitas por um script, não de cabeça:
+Para quem vende em marketplaces brasileiros (Mercado Livre, Shopee, Amazon, Magalu e outros). Pergunte em português e a IA responde com as contas feitas por um script, não de cabeça:
 
 - **Quanto sobra numa venda:** tarifa (com faixas de preço), frete, imposto, anúncios e custo do produto.
 - **Preço mínimo** para a margem que você quer, ou só para não ter prejuízo.
 - **Qual canal compensa** para o mesmo produto.
 - **Análise do relatório de vendas:** lucro e margem por canal e por produto, e quais produtos dão prejuízo. Lê CSV com `;` ou `,` e números como `R$ 1.234,56`.
 
-Sem dependências: só Python 3.10+. A skill não acessa sua conta nem nenhuma API; só faz contas com o que você informa.
+Sem dependências: só Python 3.10+. Não acessa sua conta nem nenhuma API; só faz contas com o que você informa.
 
-## Instalar no Claude Code
+## Qual instalar
 
-Copie a pasta `gestor-marketplace` para a pasta de skills pessoais:
+| | Skill | Servidor MCP |
+|---|---|---|
+| Onde funciona | Claude Code | Claude Code, Claude Desktop e outros clientes MCP |
+| Margem, preço mínimo e comparação de canais | Sim | Sim |
+| Análise do relatório de vendas | Sim | Não |
+
+Na dúvida: no Claude Code, use a skill; no Claude Desktop, o servidor.
+
+## Instalar a skill
+
+Baixe este repositório e copie a pasta `gestor-marketplace` para a pasta de skills pessoais:
 
 ```bash
 cp -R gestor-marketplace ~/.claude/skills/
@@ -23,9 +33,58 @@ Depois é só perguntar, por exemplo:
 - "Qual o preço mínimo para 20% de margem se a tarifa é 14% + R$ 20 por venda?"
 - "Analisa esse relatório de vendas e me diz quais produtos dão prejuízo." (anexe o CSV)
 
+## Instalar o servidor MCP
+
+Baixe este repositório e copie `gestor-marketplace/modelos/taxas.exemplo.json` para um `taxas.json` seu, com as tarifas do seu painel de vendedor.
+
+**Claude Code**
+
+```bash
+claude mcp add gestor-marketplace --env MARGEM_TAXAS=/caminho/taxas.json -- python3 /caminho/gestor-marketplace/gestor-marketplace/scripts/server.py
+```
+
+**Claude Desktop** (`claude_desktop_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "gestor-marketplace": {
+      "command": "python3",
+      "args": ["/caminho/gestor-marketplace/gestor-marketplace/scripts/server.py"],
+      "env": { "MARGEM_TAXAS": "/caminho/taxas.json" }
+    }
+  }
+}
+```
+
+Sem `MARGEM_TAXAS` ele também funciona: informe as taxas na pergunta.
+
+| Ferramenta | O que faz |
+|---|---|
+| `calcular_margem` | Tarifa, repasse, lucro, margem e retorno sobre o custo de uma venda |
+| `preco_minimo` | Menor preço que atinge a margem desejada, respeitando as faixas |
+| `comparar_canais` | Mesmo produto e preço em vários canais, do mais para o menos lucrativo |
+| `listar_canais` | Canais configurados, com fonte e data de verificação |
+
 ## Suas taxas
 
-As tarifas mudam por categoria, tipo de anúncio e perfil do vendedor, então a skill não traz taxas "oficiais": você informa as suas na pergunta ou num arquivo JSON. O formato está em [`gestor-marketplace/modelos/taxas.exemplo.json`](gestor-marketplace/modelos/taxas.exemplo.json), com valores só ilustrativos.
+As tarifas mudam por categoria, tipo de anúncio e perfil do vendedor, então o projeto não traz taxas "oficiais": você informa as suas na pergunta ou num arquivo JSON. O formato está em [`gestor-marketplace/modelos/taxas.exemplo.json`](gestor-marketplace/modelos/taxas.exemplo.json), com valores só ilustrativos.
+
+- `percentual`: tarifa em % sobre o preço de venda.
+- `custo_fixo`: valor fixo por venda, em R$.
+- `faixas`: tarifas por faixa de preço, em ordem crescente; `ate` é o preço máximo da faixa (inclusive) e a última usa `null`.
+
+Campo com nome errado é recusado, para não virar um cálculo errado.
+
+## Como o cálculo é feito
+
+```
+tarifa  = preço × percentual da faixa + custo fixo da faixa
+lucro   = preço − tarifa − imposto − outros % − frete do vendedor − outros custos − custo do produto
+margem  = lucro ÷ preço
+```
+
+O preço mínimo é arredondado para cima no centavo, então sempre atinge a margem pedida.
 
 ## Usar o script direto
 
@@ -52,7 +111,7 @@ Issues e pull requests são bem-vindos, principalmente:
 
 ## English
 
-Claude skill for sellers on Brazilian marketplaces: per-sale margin with tiered fees, minimum price for a target margin, channel comparison, and sales-report analysis (profit by channel and product, loss-making SKUs). Zero-dependency Python; fees are always supplied by the seller.
+Claude skill and MCP server for sellers on Brazilian marketplaces: per-sale margin with tiered fees, minimum price for a target margin, channel comparison, and sales-report analysis (profit by channel and product, loss-making SKUs). Zero-dependency Python; fees are always supplied by the seller.
 
 ## Licença
 

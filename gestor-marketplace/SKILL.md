@@ -2,7 +2,7 @@
 name: gestor-marketplace
 description: "Gestor para quem vende em marketplaces brasileiros (Mercado Livre, Shopee, Amazon, Magalu e outros). Use quando o vendedor quiser saber quanto lucra numa venda, achar o preço mínimo para uma margem, comparar canais, ou analisar um relatório de vendas exportado (lucro por canal e por produto, produtos com prejuízo). Não use para criar anúncios, responder clientes ou mexer na conta do marketplace."
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Gestor de marketplace
