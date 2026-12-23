@@ -102,6 +102,18 @@ class VendasTest(unittest.TestCase):
         self.assertTrue(any("ignorada" in a for a in d["avisos"]))
         self.assertTrue(any("tarifa = 0" in a for a in d["avisos"]))
 
+    def test_coluna_nao_usada_gera_aviso(self):
+        linha = {"canal": "x", "sku": "A", "quantidade": "1", "preco_unitario": "50", "custo_unitario": "10",
+                 "tarifa": "5", "frete": "18"}
+        avisos = gestor.analisar_vendas([linha], {}, 0)["avisos"]
+        self.assertEqual(len(avisos), 1)
+        self.assertIn("frete_vendedor", avisos[0])
+
+    def test_campo_desconhecido_nas_faixas(self):
+        cod, _, err = rodar("margem", "--preco", "100", "--custo", "40", "--faixas", '[{"ate": null, "percentual": 10, "fixo": 5}]')
+        self.assertEqual(cod, 1)
+        self.assertIn("'fixo'", json.loads(err)["erro"])
+
     def test_colunas_faltando(self):
         with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8") as arq:
             arq.write("sku;quantidade\nA;1\n")

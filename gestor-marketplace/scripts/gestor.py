@@ -66,6 +66,7 @@ def custos(args: argparse.Namespace) -> margem.Custos:
 # ---------------------------------------------------------------- vendas
 
 COLUNAS_OBRIGATORIAS = {"canal", "sku", "quantidade", "preco_unitario", "custo_unitario"}
+COLUNAS_ACEITAS = COLUNAS_OBRIGATORIAS | {"produto", "tarifa", "frete_vendedor"}
 
 
 def ler_vendas(caminho: str) -> list[dict]:
@@ -92,6 +93,12 @@ def analisar_vendas(linhas: list[dict], canais: dict[str, margem.Canal], imposto
     por_sku: dict[str, dict] = defaultdict(zero)
     nomes: dict[str, str] = {}
     avisos: list[str] = []
+    ignoradas = sorted({c for l in linhas for c in l if c} - COLUNAS_ACEITAS)
+    if ignoradas:
+        avisos.append(
+            f"Colunas não usadas no cálculo: {', '.join(ignoradas)}. "
+            "Se alguma for tarifa ou frete, renomeie para 'tarifa' ou 'frete_vendedor'."
+        )
     for i, l in enumerate(linhas, start=2):  # linha 1 é o cabeçalho
         canal = (l.get("canal") or "").strip()
         sku = (l.get("sku") or "").strip()
